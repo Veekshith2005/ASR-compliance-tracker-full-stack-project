@@ -47,8 +47,9 @@ export default function GateModal({ gate, users, onClose, onUpdated }) {
     setError('')
     try {
       await api.uploadEvidence(current.id, file)
-      const updated = await api.updateGate(current.id, {}) // no-op patch to refresh evidence via list re-fetch instead
-      // simplest: re-fetch gate list is handled by parent via onUpdated; refresh local evidence list manually
+      // no-op patch returns the gate with its updated evidence list
+      const updated = await api.updateGate(current.id, {})
+      setCurrent(updated)
       const freshLog = await api.auditLog(current.id)
       setLog(freshLog)
       onUpdated(true)

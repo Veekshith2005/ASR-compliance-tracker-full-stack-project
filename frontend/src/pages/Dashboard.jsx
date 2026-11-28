@@ -19,11 +19,8 @@ export default function Dashboard() {
     setGates(g)
     setUsers(u)
     setSummary(s)
-    if (selectedGate) {
-      const fresh = g.find((x) => x.id === selectedGate.id)
-      if (fresh) setSelectedGate(fresh)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // use the functional form so this sees the currently open gate, not the one from the first render
+    setSelectedGate((prev) => (prev ? g.find((x) => x.id === prev.id) || prev : prev))
   }, [])
 
   useEffect(() => { refresh() }, [refresh])
