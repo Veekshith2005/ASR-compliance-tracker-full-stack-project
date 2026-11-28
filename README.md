@@ -7,6 +7,58 @@ event, but the model generalizes to any scrutineering-style checklist).
 This is a working MVP, not a mockup — the backend is a real API you can
 hit with curl today, and the frontend is a real React app that talks to it.
 
+
+## Screenshots
+
+These were captured from the app running locally with the commands in
+[section 2](#2-run-it-locally). The data is the seeded 20-gate checklist plus a short demo of
+team activity driven through the real API (statuses moved, evidence files uploaded, some gates
+approved by the lead, one gate pushed past its due date). The evidence files are placeholder demo
+files, not real test records.
+
+### Login
+
+<p align="center"><img src="docs/screenshots/01_login.png" alt="Login page" width="420"></p>
+
+### Dashboard (logged in as the ASR lead)
+
+Overall readiness bar, an overdue alert, and one column per subsystem with its own readiness bar.
+Dot colours: green = Approved, amber = Under Review, blue = In Progress, grey = Not Started.
+
+![Dashboard showing overall readiness, overdue alert and subsystem columns](docs/screenshots/02_dashboard_lead.png)
+
+### Gate details: evidence and audit trail
+
+Clicking a gate opens its details. Every status change, evidence upload and approval is written to
+the audit trail with a timestamp.
+
+<p align="center">
+<img src="docs/screenshots/03_gate_approved_with_evidence_and_audit.png" alt="Approved gate with evidence file and audit trail" width="400">
+&nbsp;
+<img src="docs/screenshots/04_gate_under_review_lead.png" alt="Gate under review, seen by the lead with Approve available" width="400">
+</p>
+<p align="center"><em>Left: an approved gate. Right: a gate under review, seen by the lead (Approve is enabled).</em></p>
+
+### Role-based approval
+
+A member (here the Braking owner) sees the same gate, but **Approved** is disabled for them:
+
+![Member view: Approve button disabled](docs/screenshots/06_member_cannot_approve.png)
+
+The rule is enforced by the backend, not just hidden in the UI. Calling the API directly as a member
+returns **403** on both the approve endpoint and the generic update endpoint; only the lead's request
+succeeds, and overall readiness goes from 35% to 40%:
+
+![curl session: member gets 403, lead approval succeeds](docs/screenshots/term_3_role_enforcement.png)
+
+### Adding a gate
+
+<p align="center"><img src="docs/screenshots/05_new_gate_form.png" alt="New compliance gate form" width="420"></p>
+
+### API documentation (auto-generated at `/docs`)
+
+![Swagger UI listing all API endpoints](docs/screenshots/07_api_docs.png)
+
 ---
 
 ## 1. What's actually here
@@ -37,6 +89,8 @@ asr-tracker/
             ├── GateCard.jsx
             ├── CategoryColumn.jsx
             └── GateModal.jsx    Status change, assign, upload evidence, approve, audit trail
+
+docs/screenshots/              Screenshots and terminal output used in this README
 ```
 
 ## 2. Run it locally
@@ -61,6 +115,12 @@ npm run dev
 Open `http://127.0.0.1:5173`. The Vite dev server proxies `/api/*` to the
 backend on port 8000 (see `vite.config.js`), so both need to be running.
 
+**What you should see** (real output from a fresh run):
+
+![Backend terminal: seed and uvicorn startup](docs/screenshots/term_1_backend.png)
+
+![Frontend terminal: Vite dev server ready](docs/screenshots/term_2_frontend.png)
+
 **Demo login:** `lead@team.com` / `changeme123` (ASR lead — can approve gates).
 Other seeded accounts (`braking@team.com`, `sensors@team.com`,
 `electrical@team.com`, `software@team.com`, `mechanical@team.com`, all with
@@ -69,7 +129,7 @@ but cannot approve.
 
 ## 3. The dataset — starter gate checklist
 
-`backend/seed.py` seeds 20 gates across the five categories from your spec
+`backend/seed.py` seeds 20 gates across five categories
 (Braking, Sensors, Electrical, Software, Mechanical) — things like AEB
 functional test, remote kill-switch wiring inspection, ASSI light state
 transitions, watchdog timeout behavior, actuator mounting inspection, etc.
@@ -95,9 +155,9 @@ scaffolding, not as compliance advice.
   calling the API directly still gets a 403.
 - Every status change, approval, and evidence upload writes an
   `AuditLog` row with actor, action, detail, and timestamp — this is your
-  paper trail for scrutineers and your "process rigor" interview talking point.
+  paper trail for scrutineers.
 
-## 5. Deploying (matches your original 3-weekend plan)
+## 5. Deploying
 
 **Database:** swap SQLite for Postgres by setting an environment variable —
 no code changes needed:
@@ -107,9 +167,6 @@ export DATABASE_URL="postgresql://user:password@host:5432/asr_tracker"
 Free-tier options: [Neon](https://neon.tech) or [Supabase](https://supabase.com).
 
 **Backend:** deploy to [Render](https://render.com) as a web service.
-Since you already have a Render connector available, once you're ready to
-deploy I can walk through creating the web service and setting the env vars
-directly — just ask.
 - Build command: `pip install -r requirements.txt`
 - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - Set `DATABASE_URL`, `JWT_SECRET_KEY` (generate a real random secret —
@@ -122,25 +179,28 @@ tier — the disk is ephemeral. For anything beyond local testing, swap
 (Cloudflare R2 has a generous free tier). The code is structured so that's
 a one-function change.
 
-**Frontend:** deploy to [Vercel](https://vercel.com) — you also have a
-Vercel connector available; I can help push this directly when you're ready.
+**Frontend:** deploy to [Vercel](https://vercel.com).
 Set the frontend to call your deployed backend URL instead of the dev
 proxy (add a `VITE_API_URL` env var and update `api.js`'s `BASE` constant
 if you want backend/frontend on different domains).
 
-## 6. What's intentionally left out of this MVP (your "weekend 3" polish)
+## 6. What's intentionally left out of this MVP
 
-- WebSocket live updates (nice-to-have per your spec, not essential)
+- WebSocket live updates (nice-to-have, not essential)
 - Scheduled overdue-notification job (the API computes overdue status
   live on every request right now, which is enough for a dashboard badge;
-  a real cron-triggered email/Slack ping is a good weekend-3 add)
+  a real cron-triggered email/Slack ping is a good next step)
 - Email verification / password reset flow
 - Rate limiting on auth endpoints
 
-## 7. Security notes before you put real team data in this
+## 7. Security notes before putting real team data in this
 
 - Change `JWT_SECRET_KEY` before deploying anywhere reachable
 - CORS is wide open (`allow_origins=["*"]`) for local dev — restrict it to
   your deployed frontend origin before sharing the link with your team
 - Passwords are hashed with PBKDF2-SHA256 (via passlib) — fine for this
   scale; nothing further needed for an MVP
+
+## Author
+
+**Veekshith Gali** · VIT Vellore · [veekshithg1234@gmail.com](mailto:veekshithg1234@gmail.com)

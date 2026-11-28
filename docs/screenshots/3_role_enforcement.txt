@@ -1,0 +1,31 @@
+$ API=http://127.0.0.1:8000
+$ MEMBER=$(curl -s -X POST $API/auth/login -H "Content-Type: application/json" -d '{"email":"sensors@team.com","password":"changeme123"}' | jq -r .access_token)
+
+$ LEAD=$(curl -s -X POST $API/auth/login -H "Content-Type: application/json" -d '{"email":"lead@team.com","password":"changeme123"}' | jq -r .access_token)
+
+$ GATE=$(curl -s $API/gates -H "Authorization: Bearer $LEAD" | jq -r '.[] | select(.title|startswith("Camera FOV")) | .id')
+
+# 1) a member tries the approve endpoint directly
+$ curl -s -w "  HTTP %{http_code}\n" -X POST $API/gates/$GATE/approve -H "Authorization: Bearer $MEMBER"
+{"detail":"Only the ASR lead can perform this action."}  HTTP 403
+
+# 2) a member tries to sneak "Approved" through the generic update
+$ curl -s -w "  HTTP %{http_code}\n" -X PATCH $API/gates/$GATE -H "Authorization: Bearer $MEMBER" -H "Content-Type: application/json" -d '{"status":"Approved"}'
+{"detail":"Only the ASR lead can approve a gate. Move it to 'Under Review' instead."}  HTTP 403
+
+# 3) the ASR lead approves it
+$ curl -s -X POST $API/gates/$GATE/approve -H "Authorization: Bearer $LEAD" | jq "{title, status, approved_at}"
+{
+  "title": "Camera FOV and mounting rigidity verified",
+  "status": "Approved",
+  "approved_at": "2026-11-27T16:15:44.280976"
+}
+
+$ curl -s $API/dashboard/summary -H "Authorization: Bearer $LEAD" | jq "{overall_readiness_pct, approved_gates, total_gates, overdue_count}"
+{
+  "overall_readiness_pct": 40.0,
+  "approved_gates": 8,
+  "total_gates": 20,
+  "overdue_count": 1
+}
+

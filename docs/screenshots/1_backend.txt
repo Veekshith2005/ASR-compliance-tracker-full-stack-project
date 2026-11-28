@@ -1,0 +1,12 @@
+$ cd backend
+$ pip install -r requirements.txt     # (install output trimmed)
+$ python seed.py
+Seeded users. Login as lead@team.com / changeme123
+Seeded 20 gates.
+$ uvicorn app.main:app --reload --port 8000
+INFO:     Will watch for changes in these directories: ['/home/claude/asr/run/backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [801] using WatchFiles
+INFO:     Started server process [822]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
