@@ -74,3 +74,12 @@ export const api = {
   auditLog: (gateId) =>
     fetch(`${BASE}/audit-log${gateId ? `?gate_id=${gateId}` : ''}`, { headers: authHeaders() }).then(handle),
 }
+
+// The backend stores times in UTC without a timezone suffix (e.g. "2026-11-27T16:14:00").
+// Without the "Z", browsers read that as local time, so in India every time showed
+// 5h30m early. Mark it as UTC so it is shown in the viewer's own timezone.
+export function parseServerDate(value) {
+  if (!value) return null
+  const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value)
+  return new Date(hasZone ? value : `${value}Z`)
+}

@@ -1,4 +1,5 @@
 import React from 'react'
+import { parseServerDate } from '../api'
 
 const STATUS_DOT = {
   'Not Started': 'bg-asr-sub',
@@ -9,7 +10,7 @@ const STATUS_DOT = {
 
 export default function GateCard({ gate, ownerName, onClick }) {
   const dueLabel = gate.due_date
-    ? new Date(gate.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    ? parseServerDate(gate.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
     : null
 
   return (

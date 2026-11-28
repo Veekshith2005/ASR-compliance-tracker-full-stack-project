@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { api } from '../api'
+import { api, parseServerDate } from '../api'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const STATUSES = ['Not Started', 'In Progress', 'Under Review', 'Approved']
@@ -102,7 +102,7 @@ export default function GateModal({ gate, users, onClose, onUpdated }) {
             </div>
             {current.status === 'Approved' && (
               <p className="text-xs text-asr-accent mt-2 font-mono">
-                ✓ Approved{current.approved_at ? ` on ${new Date(current.approved_at).toLocaleString()}` : ''}
+                ✓ Approved{current.approved_at ? ` on ${parseServerDate(current.approved_at).toLocaleString()}` : ''}
               </p>
             )}
           </div>
@@ -151,7 +151,7 @@ export default function GateModal({ gate, users, onClose, onUpdated }) {
               {log.length === 0 && <p className="text-xs text-asr-sub italic">No activity yet.</p>}
               {log.map((entry) => (
                 <div key={entry.id} className="text-xs font-mono flex items-start gap-2">
-                  <span className="text-asr-sub shrink-0">{new Date(entry.timestamp).toLocaleString()}</span>
+                  <span className="text-asr-sub shrink-0">{parseServerDate(entry.timestamp).toLocaleString()}</span>
                   <span className="text-asr-text">{entry.action}{entry.detail ? `: ${entry.detail}` : ''}</span>
                 </div>
               ))}
