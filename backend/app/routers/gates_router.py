@@ -88,7 +88,7 @@ def update_gate(
                 status_code=403,
                 detail="Only the ASR lead can approve a gate. Move it to 'Under Review' instead.",
             )
-        _log(db, gate.id, "status_changed", f"{gate.status.value} -> {data['status']}", current_user.id)
+        _log(db, gate.id, "status_changed", f"{gate.status.value} -> {models.StatusEnum(data['status']).value}", current_user.id)
 
     for field, value in data.items():
         setattr(gate, field, value)

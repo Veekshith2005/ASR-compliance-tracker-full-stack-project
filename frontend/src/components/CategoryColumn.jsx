@@ -7,7 +7,7 @@ export default function CategoryColumn({ category, gates, userMap, onSelectGate 
   const pct = total ? Math.round((approved / total) * 100) : 0
 
   return (
-    <div className="flex-1 min-w-[260px]">
+    <div className="flex-1 min-w-[240px]">
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1.5">
           <h3 className="font-display font-semibold text-sm text-asr-text">{category}</h3>
